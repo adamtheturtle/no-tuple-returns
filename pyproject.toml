@@ -1,0 +1,51 @@
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "no-tuple-returns"
+version = "2026.12.6"
+description = "A Python linter that forbids returning tuples, including inside containers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Adam Dangoor", email = "adamdangoor@gmail.com" }]
+keywords = ["lint", "tuple", "type-checking", "pre-commit"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# The checker uses mypy's compiler interface. Upgrade with the full CLI suite.
+dependencies = ["mypy==2.4.1"]
+
+[project.scripts]
+no-tuple-returns = "no_tuple_returns._cli:main"
+
+[project.urls]
+Source = "https://github.com/adamtheturtle/no-tuple-returns"
+Issues = "https://github.com/adamtheturtle/no-tuple-returns/issues"
+Changelog = "https://github.com/adamtheturtle/no-tuple-returns/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "UP"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests/test_cli.py"]
+
+[tool.coverage.run]
+patch = ["subprocess"]

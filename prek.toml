@@ -1,0 +1,18 @@
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v6.0.0"
+hooks = [
+    { id = "check-merge-conflict" },
+    { id = "check-toml" },
+    { id = "check-yaml" },
+    { id = "end-of-file-fixer" },
+    { id = "trailing-whitespace" },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+    { id = "uv-lock", name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$' },
+    { id = "ruff-check", name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"] },
+    { id = "ruff-format", name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"] },
+]

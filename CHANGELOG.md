@@ -1,0 +1,6 @@
+# Changelog
+
+## 2026.12.6
+
+- Add the `NTR001` rule for tuples in Python return annotations and values.
+- Provide a console command, JSON output, inline suppressions, and a pre-commit hook.

@@ -1,0 +1,8 @@
+.venv/
+.venv-*/
+
+__pycache__/
+.coverage*
+htmlcov/
+dist/
+*.egg-info/

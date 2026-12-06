@@ -1,0 +1,7 @@
+- id: no-tuple-returns
+  name: no-tuple-returns
+  description: Forbid tuples in Python return values.
+  entry: no-tuple-returns
+  language: python
+  types: [python]
+  require_serial: true

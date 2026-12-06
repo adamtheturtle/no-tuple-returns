@@ -1,0 +1,22 @@
+returns.py:30:5: NTR001 `direct` returns a value containing a tuple
+returns.py:34:5: NTR001 `heterogeneous` returns a value containing a tuple
+returns.py:39:5: NTR001 `assignment` returns a value containing a tuple
+returns.py:43:5: NTR001 `relay` returns a value containing a tuple
+returns.py:47:5: NTR001 `comps` returns a value containing a tuple
+returns.py:51:5: NTR001 `dictionary_keys` returns a value containing a tuple
+returns.py:55:5: NTR001 `namedtuple_class` returns a value containing a tuple
+returns.py:59:5: NTR001 `namedtuple_factory` returns a value containing a tuple
+returns.py:63:5: NTR001 `imported_call` returns a value containing a tuple
+returns.py:67:5: NTR001 `concrete_subclass` returns a value containing a tuple
+returns.py:70:1: NTR001 `typed_dictionary` declares a return type containing a tuple
+returns.py:74:1: NTR001 `alias_contract` declares a return type containing a tuple
+returns.py:79:5: NTR001 `async_result` returns a value containing a tuple
+returns.py:83:5: NTR001 `value` declares a return type containing a tuple
+returns.py:89:9: NTR001 `inner` returns a value containing a tuple
+returns.py:95:5: NTR001 `yields` returns a value containing a tuple
+returns.py:99:5: NTR001 `returns_generator` returns a value containing a tuple
+returns.py:102:1: NTR001 `tuple_subclass` declares a return type containing a tuple
+returns.py:140:5: NTR001 `yield_from_values` returns a value containing a tuple
+returns.py:145:5: NTR001 `unpack_pairs` returns a value containing a tuple
+returns.py:149:5: NTR001 `returns_items` returns a value containing a tuple
+returns.py:158:1: NTR001 `dataclass_field` declares a return type containing a tuple
