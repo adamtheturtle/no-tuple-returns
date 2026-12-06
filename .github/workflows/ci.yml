@@ -38,7 +38,7 @@ jobs:
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
           python-version: "3.14"
-      - run: uv tool run --from prek==0.5.12 prek run --all-files
+      - run: uv tool run --from prek==0.5.12 prek run --all-files --group lint-pre-commit
       - run: uv run --locked mypy
 
   package:

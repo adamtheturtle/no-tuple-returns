@@ -2,19 +2,19 @@
 repo = "https://github.com/pre-commit/pre-commit-hooks"
 rev = "v6.0.0"
 hooks = [
-    { id = "check-merge-conflict" },
-    { id = "check-toml" },
-    { id = "check-yaml" },
-    { id = "end-of-file-fixer" },
-    { id = "trailing-whitespace" },
+    { id = "check-merge-conflict", groups = ["lint-pre-commit"] },
+    { id = "check-toml", groups = ["lint-pre-commit"] },
+    { id = "check-yaml", groups = ["lint-pre-commit"] },
+    { id = "end-of-file-fixer", groups = ["lint-pre-commit"] },
+    { id = "trailing-whitespace", groups = ["lint-pre-commit"] },
 ]
 
 [[repos]]
 repo = "local"
 hooks = [
-    { id = "uv-lock", name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$' },
-    { id = "ruff-check", name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"] },
-    { id = "ruff-format", name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"] },
+    { id = "uv-lock", name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$', groups = ["lint-pre-commit"] },
+    { id = "ruff-check", name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
+    { id = "ruff-format", name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
 ]
 
 [[repos]]
@@ -29,5 +29,6 @@ hooks = [
         files = { glob = "src/**" },
         types_or = ["python", "pyi"],
         require_serial = true,
+        groups = ["lint-pre-commit"]
     },
 ]
