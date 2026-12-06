@@ -1,4 +1,5 @@
 [![CI](https://github.com/adamtheturtle/no-tuple-returns/actions/workflows/ci.yml/badge.svg)](https://github.com/adamtheturtle/no-tuple-returns/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/no-tuple-returns)](https://pypi.org/project/no-tuple-returns/)
 
 # no-tuple-returns
 
@@ -29,10 +30,10 @@ def named_route() -> list[Coordinate]:
 
 ## Installation
 
-Install from a release tag with Python 3.11 or later.
+Install with Python 3.11 or later.
 
 ```console
-uv tool install 'git+https://github.com/adamtheturtle/no-tuple-returns@2026.12.6'
+uv tool install no-tuple-returns
 ```
 
 Wheels and source distributions are also available on the
