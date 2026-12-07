@@ -490,6 +490,11 @@ wheels = [
 ]
 
 [[package]]
+name = "format-dedent"
+version = "0.2.0"
+source = { git = "https://github.com/adamtheturtle/format-dedent.git?rev=3cb0f30cf028725f32b8dcd11151e69f997f108e#3cb0f30cf028725f32b8dcd11151e69f997f108e" }
+
+[[package]]
 name = "grimp"
 version = "3.20"
 source = { registry = "https://pypi.org/simple" }
@@ -1010,6 +1015,9 @@ dev = [
     { name = "ruff" },
     { name = "twine" },
 ]
+format-dedent = [
+    { name = "format-dedent" },
+]
 
 [package.metadata]
 requires-dist = [{ name = "mypy", specifier = "==2.4.1" }]
@@ -1022,6 +1030,7 @@ dev = [
     { name = "ruff", specifier = "==0.15.8" },
     { name = "twine", specifier = "==6.2.0" },
 ]
+format-dedent = [{ name = "format-dedent", git = "https://github.com/adamtheturtle/format-dedent.git?rev=3cb0f30cf028725f32b8dcd11151e69f997f108e" }]
 
 [[package]]
 name = "packaging"

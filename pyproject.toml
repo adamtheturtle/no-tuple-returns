@@ -30,6 +30,7 @@ Issues = "https://github.com/adamtheturtle/no-tuple-returns/issues"
 Changelog = "https://github.com/adamtheturtle/no-tuple-returns/blob/main/CHANGELOG.md"
 
 [dependency-groups]
+format-dedent = ["format-dedent==0.2.0"]
 dev = ["import-linter==2.17", "pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
 
 [tool.pytest.ini_options]
@@ -65,3 +66,8 @@ layers = [
 containers = [
     "no_tuple_returns",
 ]
+
+[tool.uv]
+# Remove this source override when the fix ships on PyPI.
+# https://github.com/15r10nk/format-dedent/issues/6
+sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.git", rev = "3cb0f30cf028725f32b8dcd11151e69f997f108e" }
