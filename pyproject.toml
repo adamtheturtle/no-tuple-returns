@@ -71,3 +71,7 @@ containers = [
 # Remove this source override when the fix ships on PyPI.
 # https://github.com/15r10nk/format-dedent/issues/6
 sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.git", rev = "3cb0f30cf028725f32b8dcd11151e69f997f108e" }
+
+[tool.strict_kwargs]
+select = [ "ALL" ]
+ignore_names = [ "builtins.str" ]

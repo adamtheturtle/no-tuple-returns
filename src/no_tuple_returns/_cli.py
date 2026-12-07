@@ -18,7 +18,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         prog="no-tuple-returns", description="Forbid tuples in Python return values."
     )
-    parser.add_argument("--version", action="version", version=version(parser.prog))
+    parser.add_argument(
+        "--version", action="version", version=version(distribution_name=parser.prog)
+    )
     parser.add_argument(
         "--output-format", choices=["concise", "json"], default="concise"
     )
@@ -32,7 +34,9 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        diagnostics = check(args.paths or [Path(".")], args.python_executable)
+        diagnostics = check(
+            paths=args.paths or [Path(".")], python_executable=args.python_executable
+        )
     except (
         CompileError,
         InvalidSourceList,
@@ -45,7 +49,7 @@ def main() -> int:
         return 2
 
     if args.output_format == "json":
-        print(json.dumps([asdict(diagnostic) for diagnostic in diagnostics]))
+        print(json.dumps(obj=[asdict(obj=diagnostic) for diagnostic in diagnostics]))
     else:
         for report in diagnostics:
             print(
