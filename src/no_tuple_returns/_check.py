@@ -29,7 +29,7 @@ class Diagnostic:
     code: str = "NTR001"
 
 
-def check(paths: list[Path], python_executable: Path | None) -> list[Diagnostic]:
+def check(*, paths: list[Path], python_executable: Path | None) -> list[Diagnostic]:
     options = Options()
     options.export_types = True
     options.preserve_asts = True
@@ -49,7 +49,7 @@ def check(paths: list[Path], python_executable: Path | None) -> list[Diagnostic]
         if not path.exists():
             raise ValueError(f"{path} does not exist")
     sources = create_source_list(
-        [str(path) for path in paths], options, allow_empty_dir=True
+        paths=[str(path) for path in paths], options=options, allow_empty_dir=True
     )
     unique = {Path(source.path).resolve(): source for source in sources if source.path}
     by_module: dict[str, list[BuildSource]] = defaultdict(list)
@@ -62,34 +62,35 @@ def check(paths: list[Path], python_executable: Path | None) -> list[Diagnostic]
             report
             for batch in zip_longest(*by_module.values())
             for report in _check_batch(
-                [source for source in batch if source is not None], options
+                sources=[source for source in batch if source is not None],
+                options=options,
             )
         }
     )
 
 
-def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnostic]:
+def _check_batch(*, sources: list[BuildSource], options: Options) -> list[Diagnostic]:
     # Ordinary typing errors are outside this lint rule. Fatal analysis errors
     # (including syntax errors) propagate to the CLI.
-    result = build(sources, options)
-    inferred = ReturnTypes(result.types)
+    result = build(sources=sources, options=options)
+    inferred = ReturnTypes(expression_types=result.types)
     reports = []
     for source in sources:
         if source.path is None:
             continue
         path = Path(source.path)
         display_path = path.as_posix()
-        ignored = suppressions(path)
+        ignored = suppressions(path=path)
         if ignored.whole_file:
             continue
-        for function in definitions(result.files[source.module].defs):
+        for function in definitions(statements=result.files[source.module].defs):
             # Methods synthesized by mypy (such as dataclass __replace__)
             # have no source column.
             if function.column < 0 or function.line in ignored.lines:
                 continue
-            signature = types.get_proper_type(function.type)
+            signature = types.get_proper_type(typ=function.type)
             if isinstance(signature, types.CallableType) and contains_tuple(
-                signature.ret_type
+                value_type=signature.ret_type
             ):
                 reports.append(
                     Diagnostic(
@@ -105,13 +106,13 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
                 continue
 
             statements: list[nodes.ReturnStmt | nodes.YieldExpr | nodes.YieldFromExpr]
-            statements = list(all_return_statements(function))
+            statements = list(all_return_statements(node=function))
             if function.is_generator or function.is_async_generator:
                 statements.extend(
-                    yielded for yielded, _ in all_yield_expressions(function)
+                    yielded for yielded, _ in all_yield_expressions(node=function)
                 )
                 delegated = YieldFromCollector()
-                function.accept(delegated)
+                function.accept(visitor=delegated)
                 statements.extend(
                     yielded for yielded, _ in delegated.yield_from_expressions
                 )
@@ -127,20 +128,24 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
                     continue
                 active = frozenset({function})
                 if isinstance(statement, nodes.YieldFromExpr):
-                    has_tuple = inferred.iterates_tuples(expression, active)
+                    has_tuple = inferred.iterates_tuples(
+                        expression=expression, active=active
+                    )
                 elif (
                     isinstance(statement, nodes.ReturnStmt)
                     and not function.is_generator
                 ):
                     has_tuple = inferred.return_contains_tuple(
-                        expression,
-                        active,
-                        signature.ret_type
+                        expression=expression,
+                        active=active,
+                        declared=signature.ret_type
                         if isinstance(signature, types.CallableType)
                         else None,
                     )
                 else:
-                    has_tuple = inferred.contains_tuple(expression, active)
+                    has_tuple = inferred.contains_tuple(
+                        expression=expression, active=active
+                    )
                 if has_tuple:
                     reports.append(
                         Diagnostic(
