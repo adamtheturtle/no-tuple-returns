@@ -25,6 +25,7 @@ hooks = [
         groups = ["lint-pre-commit"]
     },
     { id = "uv-lock", name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$', groups = ["lint-pre-commit"] },
+    { id = "format-dedent", name = "Format multiline strings with dedent", entry = "uv tool run --python 3.14 --from git+https://github.com/adamtheturtle/format-dedent.git@3cb0f30cf028725f32b8dcd11151e69f997f108e format-dedent --add-dedent --write --keyword-argument --line-length 88", language = "python", additional_dependencies = ["uv==0.13.10"], types = ["python"], files = { glob = "**/*.py" }, groups = ["lint-pre-commit"] },
     { id = "ruff-check", name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
     { id = "ruff-format", name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
 ]
