@@ -38,6 +38,19 @@ jobs:
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
           python-version: "3.14"
+      - name: Check keyword-only dataclass initializers
+        run: |
+          status=0
+          findings=$(uvx --python 3.14 --from strict-kwargs==2026.12.7.post2 strict-kwargs check --output-format json src) || status=$?
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+          violations=$(jq -r '.[] | select(.code == "KW004") | "\(.filename):\(.location.row):\(.location.column): \(.code) \(.message)"' <<< "$findings")
+          if [ -n "$violations" ]; then
+            printf '%s\n' "$violations"
+            exit 1
+          fi
+
       - run: uv tool run --from prek==0.5.12 prek run --all-files --group lint-pre-commit
       - run: uv run --locked mypy
 

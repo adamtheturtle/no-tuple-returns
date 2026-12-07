@@ -20,7 +20,7 @@ from no_tuple_returns._inference import ReturnTypes, contains_tuple, definitions
 from no_tuple_returns._noqa import suppressions
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class Diagnostic:
     path: str
     line: int
@@ -93,10 +93,12 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
             ):
                 reports.append(
                     Diagnostic(
-                        display_path,
-                        function.line,
-                        function.column + 1,
-                        f"`{function.name}` declares a return type containing a tuple",
+                        path=display_path,
+                        line=function.line,
+                        column=function.column + 1,
+                        message=(
+                            f"`{function.name}` declares a return type containing a tuple"
+                        ),
                     )
                 )
                 continue
@@ -141,10 +143,12 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
                 if has_tuple:
                     reports.append(
                         Diagnostic(
-                            display_path,
-                            statement.line,
-                            statement.column + 1,
-                            f"`{function.name}` returns a value containing a tuple",
+                            path=display_path,
+                            line=statement.line,
+                            column=statement.column + 1,
+                            message=(
+                                f"`{function.name}` returns a value containing a tuple"
+                            ),
                         )
                     )
     return reports

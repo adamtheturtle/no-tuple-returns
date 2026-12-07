@@ -11,7 +11,7 @@ _GLOBAL = re.compile(r"^#\s*(?:ruff|flake8)\s*:", re.I)
 _CODE = re.compile(r"\b[A-Z]+[0-9]+\b")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Suppressions:
     whole_file: bool
     lines: frozenset[int]
