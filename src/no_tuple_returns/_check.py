@@ -97,7 +97,8 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
                         line=function.line,
                         column=function.column + 1,
                         message=(
-                            f"`{function.name}` declares a return type containing a tuple"
+                            f"`{function.name}` declares a return type "
+                            "containing a tuple"
                         ),
                     )
                 )
