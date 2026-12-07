@@ -147,6 +147,7 @@ def test_variable_length_tuples_are_allowed_and_items_are_checked(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "sample_collections.py").write_text(
+        "from collections.abc import Sequence\n"
         "from dataclasses import dataclass\n"
         "from typing import TypeVarTuple, Unpack\n"
         "Items = TypeVarTuple('Items')\n"
@@ -169,6 +170,14 @@ def test_variable_length_tuples_are_allowed_and_items_are_checked(
         "    items: tuple[str, ...]\n"
         "def as_field(items: tuple[str, ...]) -> Collection:\n"
         "    return Collection(items)\n"
+        "def finite_branch(value: bool) -> tuple[str, ...]:\n"
+        "    if value:\n"
+        "        return ('one',)\n"
+        "    return ()\n"
+        "def advertised_sequence() -> Sequence[str]:\n"
+        "    return ('one', 'two')\n"
+        "def nested_in_sequence() -> Sequence[object]:\n"
+        "    return (('key', 1),)\n"
     )
     result = run(tmp_path, "sample_collections.py", "--output-format", "json")
     assert result.returncode == 1, result.stderr
@@ -176,4 +185,5 @@ def test_variable_length_tuples_are_allowed_and_items_are_checked(
         "`nested_fixed` declares a return type containing a tuple",
         "`from_pairs` returns a value containing a tuple",
         "`headed` declares a return type containing a tuple",
+        "`nested_in_sequence` returns a value containing a tuple",
     ]

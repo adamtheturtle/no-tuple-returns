@@ -67,6 +67,8 @@ invalid Python syntax.
   `TypedDict` fields.
 - Variable-length tuples such as `tuple[str, ...]` are allowed. Their element
   types are still checked, so `tuple[tuple[str, int], ...]` is reported.
+  A variable-length tuple or sequence return annotation can include branches
+  that construct a short or empty tuple of the declared element type.
 - Types inferred from assignments, comprehensions, and calls, including
   types provided by imports. An annotation containing a fixed-shape tuple is reported once
   at the function definition. Otherwise, each offending return is reported.
