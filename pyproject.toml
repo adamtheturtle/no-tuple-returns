@@ -30,7 +30,7 @@ Issues = "https://github.com/adamtheturtle/no-tuple-returns/issues"
 Changelog = "https://github.com/adamtheturtle/no-tuple-returns/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
+dev = ["import-linter==2.17", "pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -49,3 +49,19 @@ files = ["src", "tests/test_cli.py"]
 
 [tool.coverage.run]
 patch = ["subprocess"]
+
+[tool.importlinter]
+root_package = "no_tuple_returns"
+
+[[tool.importlinter.contracts]]
+id = "analysis-layers"
+name = "The CLI depends on the checker and the checker depends on analysis helpers"
+type = "layers"
+layers = [
+    "_cli",
+    "_check",
+    "_inference | _noqa",
+]
+containers = [
+    "no_tuple_returns",
+]
