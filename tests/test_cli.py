@@ -141,3 +141,49 @@ def test_explicit_implementation_and_stub(tmp_path: Path) -> None:
         "example.py:1:12: NTR001 `run` returns a value containing a tuple",
         "example.pyi:1:1: NTR001 `run` declares a return type containing a tuple",
     ]
+
+
+def test_variable_length_tuples_are_allowed_and_items_are_checked(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "sample_collections.py").write_text(
+        "from collections.abc import Sequence\n"
+        "from dataclasses import dataclass\n"
+        "from typing import TypeVarTuple, Unpack\n"
+        "Items = TypeVarTuple('Items')\n"
+        "def declared(items: list[str]) -> tuple[str, ...]:\n"
+        "    return tuple(items)\n"
+        "def spread(items: tuple[str, ...]):\n"
+        "    return (*items,)\n"
+        "def composed(left: list[str], right: list[str]):\n"
+        "    return (*left, *right)\n"
+        "def forwarded(items: tuple[Unpack[Items]]) -> tuple[Unpack[Items]]:\n"
+        "    return items\n"
+        "def nested_fixed() -> tuple[tuple[str, int], ...]:\n"
+        "    raise NotImplementedError\n"
+        "def from_pairs(items: list[tuple[str, int]]):\n"
+        "    return (*items,)\n"
+        "def headed(items: tuple[int, ...]) -> tuple[str, *tuple[int, ...]]:\n"
+        "    return ('header', *items)\n"
+        "@dataclass\n"
+        "class Collection:\n"
+        "    items: tuple[str, ...]\n"
+        "def as_field(items: tuple[str, ...]) -> Collection:\n"
+        "    return Collection(items)\n"
+        "def finite_branch(value: bool) -> tuple[str, ...]:\n"
+        "    if value:\n"
+        "        return ('one',)\n"
+        "    return ()\n"
+        "def advertised_sequence() -> Sequence[str]:\n"
+        "    return ('one', 'two')\n"
+        "def nested_in_sequence() -> Sequence[object]:\n"
+        "    return (('key', 1),)\n"
+    )
+    result = run(tmp_path, "sample_collections.py", "--output-format", "json")
+    assert result.returncode == 1, result.stderr
+    assert [item["message"] for item in json.loads(result.stdout)] == [
+        "`nested_fixed` declares a return type containing a tuple",
+        "`from_pairs` returns a value containing a tuple",
+        "`headed` declares a return type containing a tuple",
+        "`nested_in_sequence` returns a value containing a tuple",
+    ]

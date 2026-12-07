@@ -3,7 +3,7 @@
 
 # no-tuple-returns
 
-A Python linter that forbids returning tuples, including tuples inside containers.
+A Python linter that forbids returning fixed-shape tuples, including tuples inside containers.
 Use named fields when callers need to know what each part of a result means.
 
 ```python
@@ -62,10 +62,15 @@ invalid Python syntax.
 ## What it checks
 
 - Return annotations and values in functions, methods, async functions, and stubs.
-- Tuple expressions, tuple subclasses such as `NamedTuple`, and tuples nested
-  inside containers, generic types, dataclasses, or `TypedDict` fields.
+- Fixed-shape tuple literals, tuple subclasses such as `NamedTuple`, and
+  fixed-shape tuples nested inside containers, generic types, dataclasses, or
+  `TypedDict` fields.
+- Variable-length tuples such as `tuple[str, ...]` are allowed. Their element
+  types are still checked, so `tuple[tuple[str, int], ...]` is reported.
+  A variable-length tuple or sequence return annotation can include branches
+  that construct a short or empty tuple of the declared element type.
 - Types inferred from assignments, comprehensions, and calls, including
-  types provided by imports. An annotation containing a tuple is reported once
+  types provided by imports. An annotation containing a fixed-shape tuple is reported once
   at the function definition. Otherwise, each offending return is reported.
 - Generator payloads, including values emitted by `yield` and `yield from`.
 
@@ -92,7 +97,7 @@ external = ["NTR"]
 ```yaml
 repos:
   - repo: https://github.com/adamtheturtle/no-tuple-returns
-    rev: 2026.12.6
+    rev: 2026.12.7
     hooks:
       - id: no-tuple-returns
 ```

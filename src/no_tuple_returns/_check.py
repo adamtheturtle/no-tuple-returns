@@ -122,12 +122,23 @@ def _check_batch(sources: list[BuildSource], options: Options) -> list[Diagnosti
                     )
                 ):
                     continue
-                has_tuple = (
-                    inferred.iterates_tuples
-                    if isinstance(statement, nodes.YieldFromExpr)
-                    else inferred.contains_tuple
-                )
-                if has_tuple(expression, frozenset({function})):
+                active = frozenset({function})
+                if isinstance(statement, nodes.YieldFromExpr):
+                    has_tuple = inferred.iterates_tuples(expression, active)
+                elif (
+                    isinstance(statement, nodes.ReturnStmt)
+                    and not function.is_generator
+                ):
+                    has_tuple = inferred.return_contains_tuple(
+                        expression,
+                        active,
+                        signature.ret_type
+                        if isinstance(signature, types.CallableType)
+                        else None,
+                    )
+                else:
+                    has_tuple = inferred.contains_tuple(expression, active)
+                if has_tuple:
                     reports.append(
                         Diagnostic(
                             display_path,

@@ -874,7 +874,7 @@ wheels = [
 
 [[package]]
 name = "no-tuple-returns"
-version = "2026.12.6"
+version = "2026.12.7"
 source = { editable = "." }
 dependencies = [
     { name = "mypy" },

@@ -6,11 +6,13 @@ from typing import Final
 from mypy import nodes, types
 from mypy.expandtype import expand_type_by_instance
 from mypy.maptype import map_instance_to_supertype
+from mypy.subtypes import is_subtype
 from mypy.traverser import all_return_statements
 
 _TUPLE: Final = "builtins.tuple"
 _ITERABLE: Final = "typing.Iterable"
 _MAPPING: Final = "typing.Mapping"
+_SEQUENCE: Final = "typing.Sequence"
 _PAYLOAD_ARGUMENTS: Final = {
     "typing.Generator": (0, 2),
     "typing.AsyncGenerator": (0,),
@@ -28,8 +30,14 @@ def contains_tuple(
         seen = seen | {value_type.alias}
     proper = types.get_proper_type(value_type)
     if isinstance(proper, types.TupleType):
+        if len(proper.items) == 1 and isinstance(proper.items[0], types.UnpackType):
+            return contains_tuple(proper.items[0].type, seen)
         return True
+    if isinstance(proper, types.TypeVarTupleType):
+        return contains_tuple(proper.upper_bound, seen)
     if isinstance(proper, types.Instance):
+        if proper.type.fullname == _TUPLE:
+            return any(contains_tuple(argument, seen) for argument in proper.args)
         if proper.type.has_base(_TUPLE):
             return True
         fields = proper.type.metadata.get("dataclass")
@@ -93,7 +101,12 @@ def _iterable_item_contains_tuple(value_type: types.Type | None) -> bool:
     if isinstance(proper, types.UnionType):
         return any(_iterable_item_contains_tuple(item) for item in proper.items)
     if isinstance(proper, types.TupleType):
-        return any(contains_tuple(item) for item in proper.items)
+        return any(
+            _iterable_item_contains_tuple(item.type)
+            if isinstance(item, types.UnpackType)
+            else contains_tuple(item)
+            for item in proper.items
+        )
     if isinstance(proper, types.Instance):
         for base in proper.type.mro:
             if base.fullname == _ITERABLE:
@@ -102,6 +115,24 @@ def _iterable_item_contains_tuple(value_type: types.Type | None) -> bool:
                     for item in map_instance_to_supertype(proper, base).args
                 )
     return False
+
+
+def _declares_variable_length_sequence(
+    declared: types.Type | None, actual: types.Type
+) -> bool:
+    proper = types.get_proper_type(declared)
+    if (
+        isinstance(proper, types.Instance)
+        and proper.type.fullname == "typing.Coroutine"
+    ):
+        proper = types.get_proper_type(proper.args[2])
+    alternatives = proper.items if isinstance(proper, types.UnionType) else [proper]
+    return any(
+        isinstance(alternative, types.Instance)
+        and alternative.type.fullname in {_TUPLE, _SEQUENCE}
+        and is_subtype(actual, alternative)
+        for alternative in alternatives
+    )
 
 
 def function_for(node: nodes.Node | None) -> nodes.FuncDef | None:
@@ -159,16 +190,33 @@ class ReturnTypes:
     def __init__(self, expression_types: Mapping[nodes.Expression, types.Type]) -> None:
         self._types = expression_types
 
+    def return_contains_tuple(
+        self,
+        expression: nodes.Expression,
+        active: frozenset[nodes.FuncDef],
+        declared: types.Type | None,
+    ) -> bool:
+        actual = types.get_proper_type(self._types.get(expression))
+        if isinstance(actual, types.TupleType) and _declares_variable_length_sequence(
+            declared, actual
+        ):
+            # A particular branch may construct a short sequence, even
+            # though the return contract does not promise a length.
+            return self.iterates_tuples(expression, active)
+        return self.contains_tuple(expression, active)
+
     def contains_tuple(
         self,
         expression: nodes.Expression,
         active: frozenset[nodes.FuncDef],
     ) -> bool:
-        if isinstance(expression, nodes.TupleExpr) or contains_tuple(
-            self._types.get(expression)
+        if contains_tuple(self._types.get(expression)):
+            return True
+        if isinstance(expression, nodes.TupleExpr) and not any(
+            isinstance(item, nodes.StarExpr) for item in expression.items
         ):
             return True
-        if isinstance(expression, (nodes.ListExpr, nodes.SetExpr)):
+        if isinstance(expression, (nodes.TupleExpr, nodes.ListExpr, nodes.SetExpr)):
             return self.iterates_tuples(expression, active)
         return self._untyped_call_contains_tuple(expression, active) or any(
             self.contains_tuple(part, active) for part in _payload(expression)
