@@ -4,8 +4,8 @@ build-backend = "uv_build"
 
 [project]
 name = "no-tuple-returns"
-version = "2026.12.6"
-description = "A Python linter that forbids returning tuples, including inside containers."
+version = "2026.12.7"
+description = "A Python linter that forbids fixed-shape tuple returns, including inside containers."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

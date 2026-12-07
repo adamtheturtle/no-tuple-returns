@@ -28,8 +28,14 @@ def contains_tuple(
         seen = seen | {value_type.alias}
     proper = types.get_proper_type(value_type)
     if isinstance(proper, types.TupleType):
+        if len(proper.items) == 1 and isinstance(proper.items[0], types.UnpackType):
+            return contains_tuple(proper.items[0].type, seen)
         return True
+    if isinstance(proper, types.TypeVarTupleType):
+        return contains_tuple(proper.upper_bound, seen)
     if isinstance(proper, types.Instance):
+        if proper.type.fullname == _TUPLE:
+            return any(contains_tuple(argument, seen) for argument in proper.args)
         if proper.type.has_base(_TUPLE):
             return True
         fields = proper.type.metadata.get("dataclass")
@@ -93,7 +99,12 @@ def _iterable_item_contains_tuple(value_type: types.Type | None) -> bool:
     if isinstance(proper, types.UnionType):
         return any(_iterable_item_contains_tuple(item) for item in proper.items)
     if isinstance(proper, types.TupleType):
-        return any(contains_tuple(item) for item in proper.items)
+        return any(
+            _iterable_item_contains_tuple(item.type)
+            if isinstance(item, types.UnpackType)
+            else contains_tuple(item)
+            for item in proper.items
+        )
     if isinstance(proper, types.Instance):
         for base in proper.type.mro:
             if base.fullname == _ITERABLE:
@@ -164,11 +175,13 @@ class ReturnTypes:
         expression: nodes.Expression,
         active: frozenset[nodes.FuncDef],
     ) -> bool:
-        if isinstance(expression, nodes.TupleExpr) or contains_tuple(
-            self._types.get(expression)
+        if contains_tuple(self._types.get(expression)):
+            return True
+        if isinstance(expression, nodes.TupleExpr) and not any(
+            isinstance(item, nodes.StarExpr) for item in expression.items
         ):
             return True
-        if isinstance(expression, (nodes.ListExpr, nodes.SetExpr)):
+        if isinstance(expression, (nodes.TupleExpr, nodes.ListExpr, nodes.SetExpr)):
             return self.iterates_tuples(expression, active)
         return self._untyped_call_contains_tuple(expression, active) or any(
             self.contains_tuple(part, active) for part in _payload(expression)
