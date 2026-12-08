@@ -85,3 +85,8 @@ enable = [
     "fixit.rules:NoNamedTuple",
     "fixit.rules.extra:ExplicitFrozenDataclass",
 ]
+
+[[tool.fixit.overrides]]
+# This fixture tests NamedTuple handling in no-tuple-returns.
+path = "tests/fixtures/returns.py"
+disable = ["fixit.rules:NoNamedTuple"]
