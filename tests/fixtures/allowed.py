@@ -35,7 +35,7 @@ def tuple_as_truth_test():
     return (1, 2) and 3
 
 
-@dataclass
+@dataclass(frozen=True)
 class Parse:
     parts: InitVar[tuple[str, str]]
     value: str = ""

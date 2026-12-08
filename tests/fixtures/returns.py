@@ -12,7 +12,7 @@ class Coordinate(NamedTuple):
     y: int
 
 
-@dataclass
+@dataclass(frozen=True)
 class Result:
     x: int
     y: int
@@ -149,7 +149,7 @@ def returns_items():
     return {"a": 1}.items()
 
 
-@dataclass
+@dataclass(frozen=True)
 class Route:
     coordinates: list[Coordinate]
     alternate: "Route | None" = None
