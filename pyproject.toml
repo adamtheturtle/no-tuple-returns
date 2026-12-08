@@ -74,4 +74,7 @@ sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
+# The fixture programs exercise intentionally invalid signatures.
+extend_exclude = [ "/tests/fixtures/" ]
+force_exclude = true
 ignore_names = [ "builtins.str" ]
