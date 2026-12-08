@@ -9,13 +9,13 @@ import pytest
 
 FIXTURES = Path(__file__).parent / "fixtures"
 BIN = Path(sys.executable).with_name(
-    "no-tuple-returns.exe" if sys.platform == "win32" else "no-tuple-returns"
+    name="no-tuple-returns.exe" if sys.platform == "win32" else "no-tuple-returns"
 )
 
 
-def run(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def run(project: Path, /, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(BIN), *args], cwd=project, capture_output=True, text=True, check=False
+        args=[str(BIN), *args], cwd=project, capture_output=True, text=True, check=False
     )
 
 
@@ -29,7 +29,7 @@ def test_diagnostics_match_golden() -> None:
 def test_imports_help_inference_without_reporting_unselected_files() -> None:
     result = run(FIXTURES, "returns.py", "--output-format", "json")
     assert result.returncode == 1, result.stderr
-    diagnostics = json.loads(result.stdout)
+    diagnostics = json.loads(s=result.stdout)
     assert {item["path"] for item in diagnostics} == {"returns.py"}
     assert {
         "path": "returns.py",
@@ -49,45 +49,45 @@ def test_stub_contract() -> None:
     )
 
 
-def test_discovery_and_suppression(tmp_path: Path) -> None:
-    (tmp_path / ".gitignore").write_text("ignored.py\n")
-    (tmp_path / "ignored.py").write_text("def skip(): return 1, 2\n")
-    (tmp_path / ".hidden.py").write_text("def skip(): return 1, 2\n")
+def test_discovery_and_suppression(*, tmp_path: Path) -> None:
+    (tmp_path / ".gitignore").write_text(data="ignored.py\n")
+    (tmp_path / "ignored.py").write_text(data="def skip(): return 1, 2\n")
+    (tmp_path / ".hidden.py").write_text(data="def skip(): return 1, 2\n")
     (tmp_path / "generated.py").write_text(
-        "# ruff: noqa: NTR001\ndef skip(): return 1, 2\n"
+        data="# ruff: noqa: NTR001\ndef skip(): return 1, 2\n"
     )
-    (tmp_path / "allowed.py").write_text("def clean(): return 1\n")
+    (tmp_path / "allowed.py").write_text(data="def clean(): return 1\n")
 
     assert run(tmp_path, "--output-format", "json").stdout == "[]\n"
     assert run(tmp_path, "ignored.py").returncode == 1
 
 
 @pytest.mark.parametrize(
-    ("name", "source", "message"),
-    [
+    argnames=("name", "source", "message"),
+    argvalues=[
         ("other.txt", "a file", "is not a Python source file"),
         ("broken.py", "def unfinished(", "error:"),
     ],
 )
 def test_operational_errors(
-    tmp_path: Path, name: str, source: str, message: str
+    *, tmp_path: Path, name: str, source: str, message: str
 ) -> None:
-    (tmp_path / name).write_text(source)
+    (tmp_path / name).write_text(data=source)
     result = run(tmp_path, name)
     assert result.returncode == 2
     assert result.stdout == ""
     assert message in result.stderr
 
 
-def test_missing_path(tmp_path: Path) -> None:
+def test_missing_path(*, tmp_path: Path) -> None:
     result = run(tmp_path, "missing.py")
     assert result.returncode == 2
     assert "missing.py does not exist" in result.stderr
 
 
-def test_recursive_aliases_and_calls(tmp_path: Path) -> None:
+def test_recursive_aliases_and_calls(*, tmp_path: Path) -> None:
     (tmp_path / "tree.py").write_text(
-        "from typing import TypeAlias\n"
+        data="from typing import TypeAlias\n"
         "Tree: TypeAlias = list['Tree'] | str\n"
         "WithPair: TypeAlias = list['WithPair'] | tuple[int, int]\n"
         "def clean() -> Tree: return []\n"
@@ -102,9 +102,9 @@ def test_recursive_aliases_and_calls(tmp_path: Path) -> None:
     )
 
 
-def test_unrelated_typing_errors_do_not_mask_returns(tmp_path: Path) -> None:
+def test_unrelated_typing_errors_do_not_mask_returns(*, tmp_path: Path) -> None:
     (tmp_path / "example.py").write_text(
-        "value: int = 'unrelated error'\n"
+        data="value: int = 'unrelated error'\n"
         "def broken_contract() -> int:\n"
         "    return (1, 2)  # noqa: OTHER001\n"
         "def blank_suppression():\n"
@@ -118,10 +118,10 @@ def test_unrelated_typing_errors_do_not_mask_returns(tmp_path: Path) -> None:
     )
 
 
-def test_version_and_module_entry_point(tmp_path: Path) -> None:
+def test_version_and_module_entry_point(*, tmp_path: Path) -> None:
     installed = run(tmp_path, "--version")
     as_module = subprocess.run(
-        [sys.executable, "-m", "no_tuple_returns", "--version"],
+        args=[sys.executable, "-m", "no_tuple_returns", "--version"],
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -132,9 +132,9 @@ def test_version_and_module_entry_point(tmp_path: Path) -> None:
     assert installed.stdout.strip()
 
 
-def test_explicit_implementation_and_stub(tmp_path: Path) -> None:
-    (tmp_path / "example.py").write_text("def run(): return 1, 2\n")
-    (tmp_path / "example.pyi").write_text("def run() -> tuple[int, int]: ...\n")
+def test_explicit_implementation_and_stub(*, tmp_path: Path) -> None:
+    (tmp_path / "example.py").write_text(data="def run(): return 1, 2\n")
+    (tmp_path / "example.pyi").write_text(data="def run() -> tuple[int, int]: ...\n")
     result = run(tmp_path, "example.py", "example.pyi")
     assert result.returncode == 1, result.stderr
     assert result.stdout.splitlines() == [
@@ -144,10 +144,11 @@ def test_explicit_implementation_and_stub(tmp_path: Path) -> None:
 
 
 def test_variable_length_tuples_are_allowed_and_items_are_checked(
+    *,
     tmp_path: Path,
 ) -> None:
     (tmp_path / "sample_collections.py").write_text(
-        "from collections.abc import Sequence\n"
+        data="from collections.abc import Sequence\n"
         "from dataclasses import dataclass\n"
         "from typing import TypeVarTuple, Unpack\n"
         "Items = TypeVarTuple('Items')\n"
@@ -181,7 +182,7 @@ def test_variable_length_tuples_are_allowed_and_items_are_checked(
     )
     result = run(tmp_path, "sample_collections.py", "--output-format", "json")
     assert result.returncode == 1, result.stderr
-    assert [item["message"] for item in json.loads(result.stdout)] == [
+    assert [item["message"] for item in json.loads(s=result.stdout)] == [
         "`nested_fixed` declares a return type containing a tuple",
         "`from_pairs` returns a value containing a tuple",
         "`headed` declares a return type containing a tuple",
