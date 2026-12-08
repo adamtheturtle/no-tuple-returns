@@ -78,3 +78,10 @@ select = [ "ALL" ]
 extend_exclude = [ "/tests/fixtures/" ]
 force_exclude = true
 ignore_names = [ "builtins.str" ]
+
+[tool.fixit]
+disable = ["fixit.rules"]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]
