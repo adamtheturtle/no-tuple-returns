@@ -1,8 +1,16 @@
 [[repos]]
+repo = "meta"
+hooks = [
+    { id = "check-useless-excludes", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
+]
+
+[[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
 rev = "v6.0.0"
 hooks = [
     { id = "check-merge-conflict", groups = ["lint-pre-commit"] },
+    { id = "check-added-large-files", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
+    { id = "check-case-conflict", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
     { id = "check-toml", groups = ["lint-pre-commit"] },
     { id = "check-yaml", groups = ["lint-pre-commit"] },
     { id = "end-of-file-fixer", groups = ["lint-pre-commit"] },
