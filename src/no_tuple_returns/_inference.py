@@ -23,7 +23,7 @@ _PAYLOAD_ARGUMENTS: Final = {
 def contains_tuple(
     *,
     value_type: types.Type | None,
-    seen: frozenset[nodes.TypeAlias | nodes.TypeInfo] = frozenset(),
+    seen: frozenset[nodes.TypeAlias | nodes.TypeInfo],
 ) -> bool:
     if isinstance(value_type, types.TypeAliasType) and value_type.alias is not None:
         if value_type.alias in seen:
@@ -118,14 +118,14 @@ def _iterable_item_contains_tuple(*, value_type: types.Type | None) -> bool:
         return any(
             _iterable_item_contains_tuple(value_type=item.type)
             if isinstance(item, types.UnpackType)
-            else contains_tuple(value_type=item)
+            else contains_tuple(value_type=item, seen=frozenset())
             for item in proper.items
         )
     if isinstance(proper, types.Instance):
         for base in proper.type.mro:
             if base.fullname == _ITERABLE:
                 return any(
-                    contains_tuple(value_type=item)
+                    contains_tuple(value_type=item, seen=frozenset())
                     for item in map_instance_to_supertype(
                         instance=proper, superclass=base
                     ).args
@@ -230,7 +230,7 @@ class ReturnTypes:
         expression: nodes.Expression,
         active: frozenset[nodes.FuncDef],
     ) -> bool:
-        if contains_tuple(value_type=self._types.get(expression)):
+        if contains_tuple(value_type=self._types.get(expression), seen=frozenset()):
             return True
         if isinstance(expression, nodes.TupleExpr) and not any(
             isinstance(item, nodes.StarExpr) for item in expression.items

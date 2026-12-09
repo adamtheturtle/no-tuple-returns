@@ -31,7 +31,7 @@ Changelog = "https://github.com/adamtheturtle/no-tuple-returns/blob/main/CHANGEL
 
 [dependency-groups]
 format-dedent = ["format-dedent==0.2.0"]
-dev = ["import-linter==2.17", "pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
+dev = ["import-linter==2.17", "no-defaults==2026.9.1", "pytest==9.1.1", "pytest-cov==7.1.0", "ruff==0.15.8", "twine==6.2.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -90,3 +90,10 @@ enable = [
 # This fixture tests NamedTuple handling in no-tuple-returns.
 path = "tests/fixtures/returns.py"
 disable = ["fixit.rules:NoNamedTuple"]
+
+[tool.no_defaults]
+private_only = true
+respect_reexports = true
+per_file_enforcement."tests/**" = "all"
+# These files are input programs for the tuple-return linter.
+per_file_enforcement."tests/fixtures/**" = "none"
