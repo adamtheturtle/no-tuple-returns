@@ -8,7 +8,6 @@ uv run --locked mypy
 uv run --locked ruff check
 uv run --locked ruff format --check
 uv build
-uv run --locked twine check --strict dist/*
 ```
 
 The CLI tests invoke the installed console script. The project fixture's

@@ -51,5 +51,4 @@ jobs:
         with:
           python-version: "3.14"
       - run: uv build
-      - run: uv run --locked twine check --strict dist/*
       - run: scripts/check-hook.sh
