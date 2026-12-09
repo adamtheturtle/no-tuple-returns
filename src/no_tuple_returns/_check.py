@@ -26,7 +26,7 @@ class Diagnostic:
     line: int
     column: int
     message: str
-    code: str = "NTR001"
+    code: str
 
 
 def check(*, paths: list[Path], python_executable: Path | None) -> list[Diagnostic]:
@@ -90,10 +90,11 @@ def _check_batch(*, sources: list[BuildSource], options: Options) -> list[Diagno
                 continue
             signature = types.get_proper_type(typ=function.type)
             if isinstance(signature, types.CallableType) and contains_tuple(
-                value_type=signature.ret_type
+                value_type=signature.ret_type, seen=frozenset()
             ):
                 reports.append(
                     Diagnostic(
+                        code="NTR001",
                         path=display_path,
                         line=function.line,
                         column=function.column + 1,
@@ -149,6 +150,7 @@ def _check_batch(*, sources: list[BuildSource], options: Options) -> list[Diagno
                 if has_tuple:
                     reports.append(
                         Diagnostic(
+                            code="NTR001",
                             path=display_path,
                             line=statement.line,
                             column=statement.column + 1,
