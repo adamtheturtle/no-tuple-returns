@@ -11,7 +11,7 @@ keywords = [ "lint", "pre-commit", "tuple", "type-checking" ]
 license = "MIT"
 license-files = [ "LICENSE" ]
 authors = [ { name = "Adam Dangoor", email = "adamdangoor@gmail.com" } ]
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -43,7 +43,7 @@ format-dedent = [ "format-dedent==0.2.0" ]
 sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.git", rev = "3cb0f30cf028725f32b8dcd11151e69f997f108e" }
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 extend-exclude = [ "tests/fixtures" ]
 lint.select = [ "B", "E", "F", "I", "RUF", "UP" ]
 

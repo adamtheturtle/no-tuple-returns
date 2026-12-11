@@ -30,7 +30,7 @@ def named_route() -> list[Coordinate]:
 
 ## Installation
 
-Install with Python 3.11 or later.
+Install with Python 3.13 or later.
 
 ```console
 uv tool install no-tuple-returns
