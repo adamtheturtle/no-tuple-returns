@@ -1,20 +1,20 @@
 [[repos]]
 repo = "meta"
 hooks = [
-    { id = "check-useless-excludes", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
+    { id = "check-useless-excludes", priority = 10, groups = ["lint-pre-commit"], stages = ["pre-commit"] },
 ]
 
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
 rev = "v6.0.0"
 hooks = [
-    { id = "check-merge-conflict", groups = ["lint-pre-commit"] },
-    { id = "check-added-large-files", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
-    { id = "check-case-conflict", groups = ["lint-pre-commit"], stages = ["pre-commit"] },
-    { id = "check-toml", groups = ["lint-pre-commit"] },
-    { id = "check-yaml", groups = ["lint-pre-commit"] },
-    { id = "end-of-file-fixer", groups = ["lint-pre-commit"] },
-    { id = "trailing-whitespace", groups = ["lint-pre-commit"] },
+    { id = "check-merge-conflict", priority = 20, groups = ["lint-pre-commit"] },
+    { id = "check-added-large-files", priority = 30, groups = ["lint-pre-commit"], stages = ["pre-commit"] },
+    { id = "check-case-conflict", priority = 40, groups = ["lint-pre-commit"], stages = ["pre-commit"] },
+    { id = "check-toml", priority = 91, groups = ["lint-pre-commit"] },
+    { id = "check-yaml", priority = 92, groups = ["lint-pre-commit"] },
+    { id = "end-of-file-fixer", priority = 100, groups = ["lint-pre-commit"] },
+    { id = "trailing-whitespace", priority = 120, groups = ["lint-pre-commit"] },
 ]
 
 [[repos]]
@@ -22,6 +22,7 @@ repo = "local"
 hooks = [
     {
         id = "patch-linter",
+        priority = 510,
         name = "Check tests for patching",
         entry = "patch-linter",
         language = "python",
@@ -31,11 +32,11 @@ hooks = [
         stages = ["pre-commit"],
         groups = ["lint-pre-commit"]
     },
-    { id = "uv-lock", name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$', groups = ["lint-pre-commit"] },
-    { id = "format-dedent", name = "Format multiline strings with dedent", entry = "uv run --locked --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 88", language = "python", additional_dependencies = ["uv==0.13.10"], types = ["python"], files = { glob = "**/*.py" }, groups = ["lint-pre-commit"] },
-    { id = "no-defaults", name = "Check Python defaults", entry = "uv run --locked --group=dev no-defaults src tests", language = "system", types_or = ["python", "toml"], pass_filenames = false, stages = ["pre-commit"], groups = ["lint-pre-commit"] },
-    { id = "ruff-check", name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
-    { id = "ruff-format", name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
+    { id = "uv-lock", priority = 95, name = "Check lockfile", entry = "uv lock --check", language = "system", pass_filenames = false, files = '^(pyproject\.toml|uv\.lock)$', groups = ["lint-pre-commit"] },
+    { id = "format-dedent", priority = 159, name = "Format multiline strings with dedent", entry = "uv run --locked --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 88", language = "python", additional_dependencies = ["uv==0.13.10"], types = ["python"], files = { glob = "**/*.py" }, groups = ["lint-pre-commit"] },
+    { id = "no-defaults", priority = 510, name = "Check Python defaults", entry = "uv run --locked --group=dev no-defaults src tests", language = "system", types_or = ["python", "toml"], pass_filenames = false, stages = ["pre-commit"], groups = ["lint-pre-commit"] },
+    { id = "ruff-check", priority = 160, name = "Ruff lint", entry = "uv run --locked ruff check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
+    { id = "ruff-format", priority = 180, name = "Ruff format", entry = "uv run --locked ruff format --check", language = "system", pass_filenames = false, types = ["python"], groups = ["lint-pre-commit"] },
 ]
 
 [[repos]]
@@ -43,6 +44,7 @@ repo = "local"
 hooks = [
     {
         id = "no-tuple-returns",
+        priority = 510,
         name = "Check Python return values",
         entry = "uv run --locked no-tuple-returns",
         language = "python",
@@ -54,6 +56,7 @@ hooks = [
     },
     {
       id = "strict-kwargs",
+      priority = 510,
       name = "strict-kwargs",
       entry = "strict-kwargs check",
       language = "python",
@@ -71,6 +74,7 @@ repo = "local"
 hooks = [
   {
     id = "import-linter",
+    priority = 510,
     name = "Import Linter",
     entry = "uv run --locked --group=dev lint-imports --no-cache",
     language = "system",
@@ -86,6 +90,7 @@ repo = "local"
 hooks = [
   {
     id = "fixit",
+    priority = 510,
     name = "Check Python code with Fixit",
     entry = "uv run --project .github/fixit --locked --isolated fixit lint src tests",
     language = "python",
@@ -102,6 +107,7 @@ repo = "local"
 
 [[repos.hooks]]
 id = "pyproject-fmt"
+priority = 200
 name = "Format pyproject.toml"
 entry = "uv run --locked --group=dev pyproject-fmt"
 language = "system"
