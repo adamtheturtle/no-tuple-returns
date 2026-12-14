@@ -45,7 +45,8 @@ sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.
 [tool.ruff]
 target-version = "py313"
 extend-exclude = [ "tests/fixtures" ]
-lint.select = [ "B", "E", "F", "I", "RUF", "UP" ]
+lint.select = [ "B", "E", "F", "I", "RUF", "S101", "UP" ]
+lint.per-file-ignores."tests/*.py" = [ "S101" ]
 
 [tool.pyproject-fmt]
 indent = 4
