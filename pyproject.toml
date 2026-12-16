@@ -4,7 +4,7 @@ requires = [ "uv-build>=0.13.10,<0.14" ]
 
 [project]
 name = "no-tuple-returns"
-version = "2026.12.7"
+version = "2026.12.16"
 description = "A Python linter that forbids fixed-shape tuple returns, including inside containers."
 readme = "README.md"
 keywords = [ "lint", "pre-commit", "tuple", "type-checking" ]

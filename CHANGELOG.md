@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.16
+
+- Use mypy 2.5.0 for return type inference.
+
 ## 2026.12.7
 
 - Allow variable-length tuples whose elements contain no fixed-shape tuples.
