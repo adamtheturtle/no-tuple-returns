@@ -97,7 +97,7 @@ external = ["NTR"]
 ```yaml
 repos:
   - repo: https://github.com/adamtheturtle/no-tuple-returns
-    rev: 2026.12.7
+    rev: 2026.12.16
     hooks:
       - id: no-tuple-returns
 ```

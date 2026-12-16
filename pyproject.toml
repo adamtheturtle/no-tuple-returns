@@ -4,7 +4,7 @@ requires = [ "uv-build>=0.13.10,<0.14" ]
 
 [project]
 name = "no-tuple-returns"
-version = "2026.12.7"
+version = "2026.12.16"
 description = "A Python linter that forbids fixed-shape tuple returns, including inside containers."
 readme = "README.md"
 keywords = [ "lint", "pre-commit", "tuple", "type-checking" ]
@@ -19,7 +19,7 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 # The checker uses mypy's compiler interface. Upgrade with the full CLI suite.
-dependencies = [ "mypy==2.4.1" ]
+dependencies = [ "mypy==2.5.0" ]
 urls.Changelog = "https://github.com/adamtheturtle/no-tuple-returns/blob/main/CHANGELOG.md"
 urls.Issues = "https://github.com/adamtheturtle/no-tuple-returns/issues"
 urls.Source = "https://github.com/adamtheturtle/no-tuple-returns"
