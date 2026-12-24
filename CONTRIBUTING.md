@@ -11,10 +11,9 @@ uv build
 uv run --locked twine check --strict dist/*
 ```
 
-The CLI tests invoke the installed console script. The project fixture's
-`diagnostics.txt` records the expected output, including source locations and
-the diagnostic code. Review changes to that file along with the fixture inputs.
+The CLI tests invoke the installed console script.
+The project fixture's `diagnostics.txt` records the expected output, including source locations and the diagnostic code.
+Review changes to that file along with the fixture inputs.
 
-Run `prek run --all-files` for the repository hooks. Run
-`scripts/check-hook.sh` after committing changes to test the exported hook
-from a separate Git repository.
+Run `prek run --all-files` for the repository hooks.
+Run `scripts/check-hook.sh` after committing changes to test the exported hook from a separate Git repository.
